@@ -21,7 +21,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/dashboard")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "https://votezy-voting-system.vercel.app")
 public class DashboardController {
 
     private final CandidateRepository candidateRepository;

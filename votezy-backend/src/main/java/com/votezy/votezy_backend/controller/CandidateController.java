@@ -8,7 +8,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/candidates")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "https://votezy-voting-system.vercel.app")
 public class CandidateController {
 
     private final CandidateRepository candidateRepository;
