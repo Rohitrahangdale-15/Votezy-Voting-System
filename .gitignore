@@ -1,0 +1,13 @@
+# Java / Maven
+**/target/
+
+# IDE files
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Local credentials
+.env
+**/application-local.properties
