@@ -1,10 +1,10 @@
-document.addEventListener("DOMContentLoaded", () => {
+﻿document.addEventListener("DOMContentLoaded", () => {
 	loadVoters();
 });
 
 // Load all voters
 function loadVoters() {
-	fetch("http://localhost:8080/api/voters")
+	adminFetch("/api/voters")
 		.then((res) => res.json())
 		.then((data) => {
 			let votersContainer = document.getElementById("votersContainer");
@@ -12,10 +12,10 @@ function loadVoters() {
 			data.forEach((voter) => {
 				votersContainer.innerHTML += `
                     <tr>
-                        <td>${voter.id}</td>
-                        <td>${voter.name}</td>
-                        <td>${voter.email}</td>
-                        <td><button class="btn btn-danger" onclick="deleteVoter(${voter.id})">Delete</button></td>
+                        <td>${Number(voter.id)}</td>
+                        <td>${escapeHTML(voter.name)}</td>
+                        <td>${escapeHTML(voter.email)}</td>
+                        <td><button class="btn btn-danger" onclick="deleteVoter(${Number(voter.id)})">Delete</button></td>
                     </tr>
                 `;
 			});
@@ -37,7 +37,7 @@ document
 			email: document.getElementById("email").value,
 		};
 
-		fetch("http://localhost:8080/api/voters/register", {
+		adminFetch("/api/voters/register", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(voterData),
@@ -62,7 +62,7 @@ function deleteVoter(id) {
 		confirmButtonText: "Yes, delete it!",
 	}).then((result) => {
 		if (result.isConfirmed) {
-			fetch(`http://localhost:8080/api/voters/delete/${id}`, {
+			adminFetch(`/api/voters/delete/${id}`, {
 				method: "DELETE",
 			})
 				.then(() => {
@@ -73,3 +73,7 @@ function deleteVoter(id) {
 		}
 	});
 }
+
+
+
+

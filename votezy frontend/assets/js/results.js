@@ -1,11 +1,11 @@
-document
+﻿document
 	.getElementById("searchResultForm")
 	.addEventListener("submit", function (event) {
 		event.preventDefault();
 
 		const electionName = document.getElementById("electionName").value;
 		const requestData = { electionName: electionName };
-		fetch(`http://localhost:8080/api/election-results/declare`, {
+		adminFetch(`/api/election-results/declare`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(requestData),
@@ -16,11 +16,11 @@ document
 
 				let resultHTML = `
                 <div class="card text-center shadow-lg p-4" style="width: 400px;">
-                    <h4 class="text-danger">${data.electionName}</h4>
-                    <p><strong>Total Votes:</strong> ${data.totalVotes}</p>
-                    <p><strong>Winner:</strong> ${data.winnerName}</p>
-                    <p><strong>Party:</strong> ${data.winnerParty}</p>
-                    <p><strong>Votes Obtained:</strong> ${data.winnerVotes}</p>
+                    <h4 class="text-danger">${escapeHTML(data.electionName)}</h4>
+                    <p><strong>Total Votes:</strong> ${escapeHTML(data.totalVotes)}</p>
+                    <p><strong>Winner:</strong> ${escapeHTML(data.winnerName)}</p>
+                    <p><strong>Party:</strong> ${escapeHTML(data.winnerParty)}</p>
+                    <p><strong>Votes Obtained:</strong> ${escapeHTML(data.winnerVotes)}</p>
                 </div>
             `;
 				document.getElementById("resultsContainer").innerHTML = resultHTML;
@@ -31,3 +31,6 @@ document
 				showAlert("Error", "Election result not found.", "error");
 			});
 	});
+
+
+

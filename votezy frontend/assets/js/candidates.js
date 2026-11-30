@@ -1,10 +1,10 @@
-document.addEventListener("DOMContentLoaded", () => {
+﻿document.addEventListener("DOMContentLoaded", () => {
 	loadCandidates();
 });
 
 // Load all candidates
 function loadCandidates() {
-	fetch("http://localhost:8080/api/candidates")
+	adminFetch("/api/candidates")
 		.then((res) => res.json())
 		.then((data) => {
 			let candidatesContainer = document.getElementById("candidatesContainer");
@@ -12,12 +12,12 @@ function loadCandidates() {
 			data.forEach((candidate) => {
 				candidatesContainer.innerHTML += `
                     <tr>
-                        <td>${candidate.id}</td>
-                        <td>${candidate.name}</td>
-                        <td>${candidate.party}</td>
+                        <td>${Number(candidate.id)}</td>
+                        <td>${escapeHTML(candidate.name)}</td>
+                        <td>${escapeHTML(candidate.party)}</td>
                         <td>
-                            <button class="btn btn-primary btn-sm" onclick="editCandidate(${candidate.id})">Edit</button>
-                            <button class="btn btn-danger btn-sm" onclick="deleteCandidate(${candidate.id})">Delete</button>
+                            <button class="btn btn-primary btn-sm" onclick="editCandidate(${Number(candidate.id)})">Edit</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteCandidate(${Number(candidate.id)})">Delete</button>
                         </td>
                     </tr>
                 `;
@@ -36,7 +36,7 @@ document
 			party: document.getElementById("party").value,
 		};
 
-		fetch("http://localhost:8080/api/candidates/add", {
+		adminFetch("/api/candidates/add", {
 			method: "POST",
 			headers: {
 				"Content-Type": "application/json",
@@ -56,14 +56,14 @@ function searchCandidate() {
 	let candidateId = prompt("Enter Candidate ID:");
 	if (!candidateId) return;
 
-	fetch(`http://localhost:8080/api/candidates/${candidateId}`)
+	adminFetch(`/api/candidates/${candidateId}`)
 		.then((res) => res.json())
 		.then((candidate) => {
 			Swal.fire({
 				title: "Candidate Details",
-				html: `<strong>ID:</strong> ${candidate.id} <br>
-                       <strong>Name:</strong> ${candidate.name} <br>
-                       <strong>Party:</strong> ${candidate.party}`,
+				html: `<strong>ID:</strong> ${Number(candidate.id)} <br>
+                       <strong>Name:</strong> ${escapeHTML(candidate.name)} <br>
+                       <strong>Party:</strong> ${escapeHTML(candidate.party)}`,
 				icon: "info",
 			});
 		})
@@ -77,7 +77,7 @@ function searchCandidate() {
 
 // 	if (!newName || !newParty) return;
 
-// 	fetch(`http://localhost:8080/api/candidates/${id}`, {
+// 	adminFetch(`/api/candidates/${id}`, {
 // 		method: "PUT",
 // 		headers: { "Content-Type": "application/json" },
 // 		body: JSON.stringify({ name: newName, party: newParty }),
@@ -115,7 +115,7 @@ function editCandidate(candidateId) {
 
 // Function to send updated candidate details to backend
 function updateCandidate(candidateId, newName, newParty) {
-	fetch(`http://localhost:8080/api/candidates/update/${candidateId}`, {
+	adminFetch(`/api/candidates/update/${candidateId}`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ name: newName, party: newParty }),
@@ -138,7 +138,7 @@ function deleteCandidate(id) {
 		confirmButtonText: "Yes, delete it!",
 	}).then((result) => {
 		if (result.isConfirmed) {
-			fetch(`http://localhost:8080/api/candidates/delete/${id}`, {
+			adminFetch(`/api/candidates/delete/${id}`, {
 				method: "DELETE",
 			})
 				.then(() => {
@@ -162,3 +162,7 @@ function showToast(message, type = "info") {
 		timerProgressBar: true,
 	});
 }
+
+
+
+

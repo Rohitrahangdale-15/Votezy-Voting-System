@@ -2,7 +2,13 @@ package com.votezy.votezy_backend.controller;
 
 import com.votezy.votezy_backend.entity.Vote;
 import com.votezy.votezy_backend.repository.VoteRepository;
+import com.votezy.votezy_backend.repository.VoterRepository;
+import com.votezy.votezy_backend.repository.CandidateRepository;
+
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.*;
 
@@ -12,9 +18,17 @@ import java.util.*;
 public class VoteController {
 
     private final VoteRepository voteRepository;
+    private final VoterRepository voterRepository;
+    private final CandidateRepository candidateRepository;
 
-    public VoteController(VoteRepository voteRepository) {
+    public VoteController(
+            VoteRepository voteRepository,
+            VoterRepository voterRepository,
+            CandidateRepository candidateRepository) {
+
         this.voteRepository = voteRepository;
+        this.voterRepository = voterRepository;
+        this.candidateRepository = candidateRepository;
     }
 
     @GetMapping
@@ -23,29 +37,48 @@ public class VoteController {
     }
 
     @PostMapping("/cast")
-    public Map<String,String> castVote(@RequestBody Vote vote) {
+    public Map<String, String> castVote(@RequestBody Vote vote) {
 
-        if(voteRepository.existsByVoterId(vote.getVoterId())) {
+        if (vote.getVoterId() == null ||
+                !voterRepository.existsById(vote.getVoterId())) {
 
-            Map<String,String> error = new HashMap<>();
-            error.put("messageString",
-                    "Voter has already cast a vote");
-
-            throw new RuntimeException(
-                    error.get("messageString"));
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid voter ID");
         }
 
-        voteRepository.save(vote);
+        if (vote.getCandidateId() == null ||
+                !candidateRepository.existsById(vote.getCandidateId())) {
 
-        Map<String,String> response = new HashMap<>();
-        response.put("message",
-                "Vote cast successfully");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Invalid candidate ID");
+        }
 
-        return response;
+        if (voteRepository.existsByVoterId(vote.getVoterId())) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Voter has already cast a vote");
+        }
+
+        Vote newVote = new Vote();
+        newVote.setVoterId(vote.getVoterId());
+        newVote.setCandidateId(vote.getCandidateId());
+
+        try {
+            voteRepository.saveAndFlush(newVote);
+        } catch (DataIntegrityViolationException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Vote could not be recorded");
+        }
+
+        return Map.of("message", "Vote cast successfully");
     }
 
     @GetMapping("/count")
     public Long getCount() {
-    return voteRepository.count();
+        return voteRepository.count();
     }
 }

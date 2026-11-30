@@ -1,11 +1,11 @@
-document.addEventListener("DOMContentLoaded", () => {
+﻿document.addEventListener("DOMContentLoaded", () => {
 	loadCandidates();
 	loadVotes();
 });
 
 // Load candidates for voting
 function loadCandidates() {
-	fetch("http://localhost:8080/api/candidates")
+	fetch("/api/candidates")
 		.then((res) => res.json())
 		.then((data) => {
 			let candidateSelect = document.getElementById("candidateSelect");
@@ -23,15 +23,15 @@ function loadCandidates() {
 
 // Load votes
 function loadVotes() {
-	fetch("http://localhost:8080/api/votes")
+	adminFetch("/api/votes")
 		.then((res) => res.json())
 		.then((data) => {
 			let votesTable = document.getElementById("votesTable");
 			votesTable.innerHTML = "";
 			data.forEach((vote) => {
 				votesTable.innerHTML += `<tr>
-                    <td>${vote.voterId}</td>
-                    <td>${vote.candidateId}</td>
+                    <td>${escapeHTML(vote.voterId)}</td>
+                    <td>${escapeHTML(vote.candidateId)}</td>
                 </tr>`;
 			});
 		})
@@ -58,7 +58,7 @@ document
 			return;
 		}
 
-		fetch("http://localhost:8080/api/votes/cast", {
+		adminFetch("/api/votes/cast", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(voteData),
@@ -81,3 +81,5 @@ document
 				showAlert("Error", error.message, "error");
 			});
 	});
+
+

@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:8080/api";
+﻿const API_URL = "/api";
 
 async function loadDashboard() {
 
@@ -136,9 +136,9 @@ async function loadCandidateList() {
 
             candidateList.innerHTML += `
                 <tr>
-                    <td>${candidate.candidateName}</td>
-                    <td>${candidate.party}</td>
-                    <td>${candidate.votes}</td>
+                    <td>${escapeHTML(candidate.candidateName)}</td>
+                    <td>${escapeHTML(candidate.party)}</td>
+                    <td>${escapeHTML(candidate.votes)}</td>
                 </tr>
             `;
         });
@@ -153,3 +153,4 @@ async function loadCandidateList() {
 loadDashboard();
 loadVoteDistribution();
 loadCandidateList();
+

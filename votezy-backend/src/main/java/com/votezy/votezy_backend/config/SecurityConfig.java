@@ -7,6 +7,7 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 
 @Configuration
 public class SecurityConfig {
@@ -15,11 +16,24 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {
 
+        CookieCsrfTokenRepository csrfRepository =
+                new CookieCsrfTokenRepository();
+
+        csrfRepository.setCookieCustomizer(cookie -> cookie
+                .secure(true)
+                .httpOnly(true)
+                .sameSite("None")
+                .path("/"));
+
         http
             .cors(Customizer.withDefaults())
-            .csrf(Customizer.withDefaults())
+
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(csrfRepository))
+
             .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
             .authorizeHttpRequests(auth -> auth
 
                 .requestMatchers(HttpMethod.OPTIONS, "/**")
@@ -37,6 +51,7 @@ public class SecurityConfig {
 
                 .anyRequest().hasRole("ADMIN")
             )
+
             .httpBasic(Customizer.withDefaults());
 
         return http.build();
