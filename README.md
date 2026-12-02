@@ -1,236 +1,302 @@
-# 🗳️ Votezy – Smart Online Voting System
+# Votezy - Online Voting System
 
-<p align="center">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Poppins&size=28&pause=1000&color=E63946&center=true&vCenter=true&width=700&lines=Smart+Online+Voting+System;Built+with+Spring+Boot+%26+Oracle+XE;Full+Stack+Web+Application;Secure+%7C+Fast+%7C+Interactive" />
-</p>
+![Java](https://img.shields.io/badge/Java-17%2B-orange)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-green)
+![Spring Security](https://img.shields.io/badge/Spring%20Security-Authentication-green)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-blue)
+![Vercel](https://img.shields.io/badge/Frontend-Vercel-black)
+![Render](https://img.shields.io/badge/Backend-Render-purple)
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=java" />
-  <img src="https://img.shields.io/badge/Spring_Boot-3.x-green?style=for-the-badge&logo=springboot" />
-  <img src="https://img.shields.io/badge/Oracle-XE-red?style=for-the-badge&logo=oracle" />
-  <img src="https://img.shields.io/badge/Vercel-Deployed-black?style=for-the-badge&logo=vercel" />
-</p>
+## Project Overview
 
-<p align="center">
-  <b>A full-stack election management platform for voter registration, candidate management, vote casting, result declaration, and election analytics.</b>
-</p>
+Votezy is a full-stack online voting system designed to
+demonstrate digital election management, voter authentication,
+dynamic candidate management and vote visualization.
 
----
+The upgraded system supports multiple elections, allowing
+registered voters to participate in different elections using
+the same account while preserving previous election results.
 
-## 🚀 Live Demo
+## Live Website
 
-🌐 **Frontend:** https://votezy-voting-rxaa.vercel.app/
+[Visit Votezy](https://votezy-voting-system.vercel.app)
 
-📂 **Repository:** https://github.com/paridhi-turkar3/Votezy_Voting
+Deployment note: The live website may still display the
+previous release until the election-management upgrade
+and database migration are deployed.
 
----
+## Key Features
 
-## ✨ Features
+### Unified Authentication
 
-✅ Voter Registration & Management
+- Common login page for all accounts.
+- Independent voter registration.
+- Automatic role recognition.
+- No separate administrator login page.
+- Account-based election management privileges.
+- Session-based authentication.
+- BCrypt password hashing.
 
-✅ Candidate Management
+### Election Management
 
-✅ Secure Vote Casting
+- Create multiple elections.
+- Configure election names.
+- Add candidates before voting opens.
+- Edit candidate names and party names.
+- Remove candidates from draft elections.
+- Open and close elections.
+- Preserve previous election records.
+- View archived election results.
 
-✅ Real-Time Vote Counting
+### Voting System
 
-✅ Winner Declaration
+- Authenticated voter participation.
+- One vote per voter account per election.
+- Database-level duplicate vote protection.
+- Election-specific candidate selection.
+- Voting restricted to open elections.
+- Candidate details locked during voting.
 
-✅ Interactive Dashboard
+### Dashboard and Analytics
 
-✅ Election Reset System
+- Registered account count.
+- Current election candidate count.
+- Current election vote count.
+- Graphical vote distribution.
+- Candidate and party information.
+- Current leader identification.
+- Tie handling.
+- Archived election results.
 
-✅ REST API Integration
+### Responsive User Interface
 
----
+- Desktop and mobile-friendly design.
+- Responsive navigation menu.
+- Interactive forms and notifications.
+- Role-specific navigation.
+- Dynamic dashboard updates.
 
-## 🛠️ Tech Stack
+## Latest Upgrade
 
-| Layer           | Technology            |
-| --------------- | --------------------- |
-| Frontend        | HTML, CSS, JavaScript |
-| Backend         | Spring Boot, Java 17  |
-| Database        | Oracle XE             |
-| Charts          | Chart.js              |
-| Deployment      | Vercel                |
-| Version Control | Git & GitHub          |
+| Feature | Previous Version | Upgraded Version |
+|---|---|---|
+| Authentication | Separate admin and voter login | Unified login |
+| Admin credentials | Separate admin password | Authorized account credentials |
+| Elections | Single election | Multiple elections |
+| Candidate management | Restricted after voting | Configurable in draft elections |
+| Party management | Fixed during voting | Editable before voting opens |
+| Voting limit | One vote per account overall | One vote per account per election |
+| Previous results | Current election only | Archived election history |
+| Dashboard | Combined records | Current election records |
 
----
+## Election Lifecycle
 
-## 🏗️ System Architecture
-
-```text
-Frontend (HTML/CSS/JS)
-        │
-        ▼
-Spring Boot REST APIs
-        │
-        ▼
-      Oracle XE
+```mermaid
+flowchart TD
+    A[Authorized Account Login] --> B[Create Draft Election]
+    B --> C[Add Candidates and Parties]
+    C --> D[Open Voting]
+    D --> E[Voters Cast Votes]
+    E --> F[Close Election]
+    F --> G[Preserve Election Results]
+    G --> H[View Election History]
+    G --> B
 ```
 
----
+## System Architecture
 
-## 🚀 Run Locally
+```mermaid
+flowchart TD
+    U[User Browser] --> F[Frontend - Vercel]
+    F --> B[REST API - Spring Boot]
+    B --> S[Spring Security]
+    S --> L[Business Logic]
+    L --> J[Spring Data JPA / JDBC]
+    J --> P[Neon PostgreSQL]
+```
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | HTML, CSS, JavaScript |
+| UI Framework | Bootstrap |
+| Data Visualization | Chart.js |
+| Notifications | SweetAlert2 |
+| Backend | Java, Spring Boot |
+| Security | Spring Security, BCrypt, CSRF Protection |
+| Database | PostgreSQL |
+| Persistence | Spring Data JPA, Hibernate, JDBC |
+| Build Tool | Maven |
+| Containerization | Docker |
+| Frontend Hosting | Vercel |
+| Backend Hosting | Render |
+| Database Hosting | Neon |
+| Version Control | Git and GitHub |
+
+## Project Structure
+
+```text
+Votezy_Voting/
+|
+|-- votezy frontend/
+|   |-- index.html
+|   |-- login.html
+|   |-- register.html
+|   |-- dashboard.html
+|   |-- candidates.html
+|   |-- voters.html
+|   |-- voting.html
+|   |-- results.html
+|   |-- assets/
+|   |   |-- css/
+|   |   |-- js/
+|   |-- vercel.json
+|
+|-- votezy-backend/
+|   |-- src/main/java/
+|   |   |-- config/
+|   |   |-- controller/
+|   |   |-- dto/
+|   |   |-- entity/
+|   |   |-- repository/
+|   |   |-- service/
+|   |-- src/main/resources/
+|   |-- Dockerfile
+|   |-- pom.xml
+|
+|-- .gitignore
+|-- README.md
+```
+
+## Database Design
+
+| Table | Purpose |
+|---|---|
+| voters | Registered accounts, password hashes and roles |
+| candidates | Election-specific candidates and parties |
+| votes | Recorded election-specific votes |
+| elections | Election names, statuses and timestamps |
+| election_state | Identifies the current election |
+
+Each vote belongs to a specific election. A composite
+unique constraint on election ID and voter ID prevents
+multiple votes by the same account in an election.
+
+## REST API Overview
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /api/auth/register | Register voter |
+| POST | /api/auth/login | Authenticate account |
+| POST | /api/auth/logout | End session |
+| GET | /api/auth/me | Current account details |
+| GET | /api/csrf | Retrieve security token |
+| GET | /api/elections/current | Current election |
+| POST | /api/elections/create | Create election |
+| POST | /api/elections/open | Open voting |
+| POST | /api/elections/close | Close election |
+| GET | /api/elections/history | Election history |
+| GET | /api/candidates | Current candidates |
+| POST | /api/candidates/add | Add candidate |
+| PUT | /api/candidates/update/{id} | Update candidate |
+| DELETE | /api/candidates/delete/{id} | Remove candidate |
+| POST | /api/votes/cast | Cast vote |
+| GET | /api/dashboard/winner | Current leader |
+| GET | /api/dashboard/vote-distribution | Vote analytics |
+| GET | /api/election-results/history/{id} | Archived results |
+
+Management operations require an authorized account.
+State-changing requests require CSRF protection.
+
+## Local Installation
+
+### Prerequisites
+
+- Java 17 or later
+- Git
+- PostgreSQL database
+- Maven Wrapper included in the repository
+- VS Code or IntelliJ IDEA
 
 ### Clone Repository
 
 ```bash
-git clone https://github.com/paridhi-turkar3/Votezy_Voting.git
-cd Votezy_Voting
+git clone https://github.com/Rohitrahangdale-15/Votezy-Voting-System.git
+cd Votezy-Voting-System
 ```
 
-### Configure Oracle XE
+### Database Configuration
 
-```properties
-spring.datasource.url=jdbc:oracle:thin:@localhost:1521/XEPDB1
-spring.datasource.username=votezy
-spring.datasource.password=${DB_PASSWORD}
-```
+Configure the following environment variables:
 
-### Run Backend
+| Variable | Description |
+|---|---|
+| DB_URL | PostgreSQL JDBC connection URL |
+| DB_USERNAME | Database username |
+| DB_PASSWORD | Database password |
+| PORT | Backend server port |
+| VOTEZY_COOKIES_SECURE | Enable secure session cookies |
 
-```bash
+The upgraded database schema and election-state record
+must be initialized before running the new backend.
+
+Use a separate development database for local testing.
+Never commit database credentials to GitHub.
+
+### Start Backend
+
+```powershell
 cd votezy-backend
 .\mvnw.cmd spring-boot:run
 ```
 
-Backend:
+### Start Frontend
 
-```text
-http://localhost:8080
-```
+Serve the frontend directory using Spring Boot static
+resources or configure a frontend host with an API
+proxy to the Spring Boot backend.
 
-### Run Frontend
+## Security Features
 
-Open `index.html` with Live Server.
+- Role-based access control.
+- BCrypt password hashing.
+- Session-based authentication.
+- CSRF protection.
+- Server-side input validation.
+- Database-level duplicate vote prevention.
+- Election-specific candidate validation.
+- Restricted candidate changes during voting.
+- Environment-based database credentials.
 
-```text
-http://127.0.0.1:5501
-```
+## Deployment
 
----
-
-## 📡 REST APIs
-
-| Method | Endpoint                         |
-| ------ | -------------------------------- |
-| GET    | /api/candidates                  |
-| POST   | /api/candidates/add              |
-| GET    | /api/voters                      |
-| POST   | /api/voters/add                  |
-| POST   | /api/votes/cast                  |
-| GET    | /api/dashboard/winner            |
-| GET    | /api/dashboard/vote-distribution |
-
----
-
-## 📸 Project Preview
-
-### 🏠 Home Page
-
-<img width="1918" height="1020" alt="image" src="https://github.com/user-attachments/assets/102a0877-bfc4-42b6-89ab-5e0afd99859f" />
-
-
-### 📊 Dashboard
-
-<img width="1918" height="1022" alt="image" src="https://github.com/user-attachments/assets/b6f11e89-e33e-43a7-a856-d39148c20f21" />
-
-<img width="1918" height="1015" alt="image" src="https://github.com/user-attachments/assets/9d4748aa-d780-4b33-8ad2-ab45f9ed4831" />
-
-
-### 🏆 Candidate Management
-
-<img width="1918" height="1020" alt="image" src="https://github.com/user-attachments/assets/c311daed-b0fd-4454-bccc-1f1cb3618885" />
-
-
-### 🗳️ Voting Page
-
-<img width="1918" height="1011" alt="image" src="https://github.com/user-attachments/assets/1133bb71-c725-4370-840e-bd4b9f0ec159" />
-
-
-### 📈 Results
-
-<img width="1917" height="1017" alt="image" src="https://github.com/user-attachments/assets/9e093cee-2a1b-4b20-bf38-a7057e22f6d6" />
-
-
----
-
-## 🎯 Learning Outcomes
-
-* Full Stack Development
-* REST API Design
-* Spring Boot Architecture
-* Oracle Database Integration
-* CRUD Operations
-* Frontend–Backend Communication
-* Deployment & Version Control
-
----
-
-## 👩‍💻 Developer
-
-**Paridhi Turkar**
-
-🎓 B.Tech CSE (AI & ML)
-
-🏫 Oriental Institute of Science & Technology, Bhopal
-
-💻 Passionate about Full Stack Development & AI/ML
-
----
-
-<p align="center">
-  ⭐ If you found this project interesting, don't forget to star the repository!
-</p>
-
-<p align="center">
-  Made with ❤️ using Spring Boot, Oracle XE & JavaScript
-</p>
-
-
-<!-- VOTEZY-DEVELOPERS-START -->
+| Component | Platform |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render |
+| Database | Neon PostgreSQL |
+| Source Code | GitHub |
 
 ## Developers
 
-Votezy - Online Voting System is a collaborative
-full-stack development project.
+Votezy is a collaborative full-stack development project.
 
-| Developer | GitHub |
+| Developer | GitHub Profile |
 |---|---|
-| Rohit Rahangdale | [Rohitrahangdale-15](https://github.com/Rohitrahangdale-15) |
-| Paridhi Turkar | [paridhi-turkar3](https://github.com/paridhi-turkar3) |
+| Rohit Rahangdale | [@Rohitrahangdale-15](https://github.com/Rohitrahangdale-15) |
+| Paridhi Turkar | [@paridhi-turkar3](https://github.com/paridhi-turkar3) |
 
-## Enhanced Features
+## Project Purpose
 
-- Unified login system
-- Role-based access control
-- Voter registration and authentication
-- Dynamic candidate and party management
-- Multiple election support
-- Election opening and closing
-- Archived election results
-- One vote per account per election
-- Dynamic dashboard and vote visualization
-- Responsive user interface
-- BCrypt password hashing
-- PostgreSQL database integration
+Developed as an academic full-stack project to demonstrate
+Java backend development, database integration, authentication,
+election management and cloud deployment.
 
-## Technology Stack
+Votezy is intended for educational demonstrations.
+It is not a certified public election platform and does
+not provide verified voter eligibility or anonymous ballots.
 
-- Frontend: HTML, CSS, JavaScript, Bootstrap
-- Backend: Java, Spring Boot, Spring Security
-- Database: PostgreSQL (Neon)
-- ORM: Spring Data JPA, Hibernate
-- Deployment: Docker, Render, Vercel
-- Version Control: Git and GitHub
+---
 
-## Live Demo
-
-https://votezy-voting-system.vercel.app
-
-This project is intended for educational and
-demonstration purposes.
-
-<!-- VOTEZY-DEVELOPERS-END -->
+Developed collaboratively by Rohit Rahangdale and Paridhi Turkar.
