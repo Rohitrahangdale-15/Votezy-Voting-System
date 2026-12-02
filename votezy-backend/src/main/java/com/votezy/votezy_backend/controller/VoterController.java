@@ -22,18 +22,8 @@ public class VoterController {
         return voterRepository.findAll();
     }
 
-    @PostMapping("/register")
-    public Voter registerVoter(@RequestBody Voter voter) {
-        return voterRepository.save(voter);
-    }
-
-    @DeleteMapping("/delete/{id}")
-    public void deleteVoter(@PathVariable Long id) {
-        voterRepository.deleteById(id);
-    }
-
     @GetMapping("/count")
     public Long getCount() {
-    return voterRepository.count();
+        return voterRepository.count();
     }
 }

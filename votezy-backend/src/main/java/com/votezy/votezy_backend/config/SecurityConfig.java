@@ -2,6 +2,7 @@ package com.votezy.votezy_backend.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -12,6 +13,9 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 @Configuration
 public class SecurityConfig {
 
+    @Value("${votezy.cookies.secure:true}")
+    private boolean secureCookies;
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {
@@ -20,9 +24,9 @@ public class SecurityConfig {
                 new CookieCsrfTokenRepository();
 
         csrfRepository.setCookieCustomizer(cookie -> cookie
-                .secure(true)
                 .httpOnly(true)
-                .sameSite("None")
+                .secure(secureCookies)
+                .sameSite("Lax")
                 .path("/"));
 
         http
@@ -32,7 +36,10 @@ public class SecurityConfig {
                 .csrfTokenRepository(csrfRepository))
 
             .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
+                .sessionFixation(fixation -> fixation.changeSessionId()))
+
+            .requestCache(cache -> cache.disable())
 
             .authorizeHttpRequests(auth -> auth
 
@@ -40,6 +47,16 @@ public class SecurityConfig {
                 .permitAll()
 
                 .requestMatchers(HttpMethod.GET,
+                    "/",
+                    "/*.html",
+                    "/css/**",
+                    "/js/**",
+                    "/images/**",
+                    "/assets/**",
+                    "/*.css",
+                    "/*.js",
+                    "/favicon.ico",
+                    "/api/csrf",
                     "/api/dashboard/winner",
                     "/api/dashboard/candidates",
                     "/api/dashboard/vote-distribution",
@@ -49,10 +66,69 @@ public class SecurityConfig {
                     "/api/candidates"
                 ).permitAll()
 
+                .requestMatchers(HttpMethod.POST,
+                    "/api/auth/register",
+                    "/api/auth/login"
+                ).permitAll()
+
+                .requestMatchers(HttpMethod.GET,
+                    "/api/auth/me"
+                ).authenticated()
+
+                .requestMatchers(HttpMethod.POST,
+                    "/api/votes/cast"
+                ).hasRole("VOTER")
+
                 .anyRequest().hasRole("ADMIN")
             )
 
-            .httpBasic(Customizer.withDefaults());
+            .formLogin(form -> form
+                .loginPage("/login.html")
+                .loginProcessingUrl("/api/auth/login")
+
+                .successHandler((request, response, authentication) -> {
+                    response.setStatus(200);
+                    response.setContentType("application/json");
+                    response.getWriter().write(
+                        "{\"message\":\"Login successful\"}");
+                })
+
+                .failureHandler((request, response, exception) -> {
+                    response.setStatus(401);
+                    response.setContentType("application/json");
+                    response.getWriter().write(
+                        "{\"message\":\"Invalid credentials\"}");
+                })
+            )
+
+            .logout(logout -> logout
+                .logoutUrl("/api/auth/logout")
+                .invalidateHttpSession(true)
+                .clearAuthentication(true)
+                .deleteCookies("JSESSIONID", "XSRF-TOKEN")
+                .logoutSuccessHandler((request, response, authentication) -> {
+                    response.setStatus(200);
+                    response.setContentType("application/json");
+                    response.getWriter().write(
+                        "{\"message\":\"Logout successful\"}");
+                })
+            )
+
+            .exceptionHandling(errors -> errors
+                .authenticationEntryPoint((request, response, exception) -> {
+                    response.setStatus(401);
+                    response.setContentType("application/json");
+                    response.getWriter().write(
+                        "{\"message\":\"Login required\"}");
+                })
+
+                .accessDeniedHandler((request, response, exception) -> {
+                    response.setStatus(403);
+                    response.setContentType("application/json");
+                    response.getWriter().write(
+                        "{\"message\":\"Access denied\"}");
+                })
+            );
 
         return http.build();
     }

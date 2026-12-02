@@ -1,85 +1,94 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
-	loadCandidates();
-	loadVotes();
+document.addEventListener("DOMContentLoaded", async () => {
+
+    const form = document.getElementById("voteForm");
+    const button = document.getElementById("castVoteButton");
+    const select = document.getElementById("candidateSelect");
+    const identity = document.getElementById("voterIdentity");
+
+    try {
+        const user = await requireRole("VOTER");
+
+        identity.textContent = "Signed in as: " + user.username;
+
+        const response = await apiFetch("/api/candidates");
+        const candidates = await response.json();
+
+        select.innerHTML =
+            '<option value="">Select a Candidate</option>';
+
+        candidates.forEach(candidate => {
+            const option = document.createElement("option");
+
+            option.value = candidate.id;
+            option.textContent =
+                `${candidate.name} (${candidate.party})`;
+
+            select.appendChild(option);
+        });
+
+        button.disabled = candidates.length === 0;
+
+    } catch (error) {
+        identity.textContent = error.message;
+        button.disabled = true;
+        return;
+    }
+
+    form.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const candidateId = Number(select.value);
+
+        if (!Number.isSafeInteger(candidateId) || candidateId <= 0) {
+            showAlert("Warning", "Please select a candidate.", "warning");
+            return;
+        }
+
+        if (!window.confirm("Confirm your vote? You cannot vote again.")) {
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Submitting...";
+
+        let completed = false;
+
+        try {
+            const response = await voterFetch("/api/votes/cast", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({candidateId})
+            });
+
+            const result = await response.json();
+
+            completed = true;
+
+            showAlert("Success", result.message, "success");
+
+        } catch (error) {
+
+            if (error.status === 409) {
+                completed = true;
+
+                showAlert(
+                    "Already Voted",
+                    "Your vote has already been recorded.",
+                    "warning"
+                );
+            } else {
+                showAlert("Error", error.message, "error");
+            }
+
+        } finally {
+            button.disabled = completed;
+
+            button.textContent = completed
+                ? "Vote Recorded"
+                : "Cast Vote";
+        }
+    });
 });
-
-// Load candidates for voting
-function loadCandidates() {
-	fetch("/api/candidates")
-		.then((res) => res.json())
-		.then((data) => {
-			let candidateSelect = document.getElementById("candidateSelect");
-			candidateSelect.innerHTML =
-				'<option value="">Select a Candidate</option>';
-			data.forEach((candidate) => {
-				let option = document.createElement("option");
-				option.value = candidate.id;
-				option.textContent = `${candidate.name} (${candidate.party})`;
-				candidateSelect.appendChild(option);
-			});
-		})
-		.catch(() => showAlert("Error", "Failed to load candidates.", "error"));
-}
-
-// Load votes
-function loadVotes() {
-	adminFetch("/api/votes")
-		.then((res) => res.json())
-		.then((data) => {
-			let votesTable = document.getElementById("votesTable");
-			votesTable.innerHTML = "";
-			data.forEach((vote) => {
-				votesTable.innerHTML += `<tr>
-                    <td>${escapeHTML(vote.voterId)}</td>
-                    <td>${escapeHTML(vote.candidateId)}</td>
-                </tr>`;
-			});
-		})
-		.catch(() => showAlert("Error", "Failed to load votes.", "error"));
-}
-
-// Cast vote
-document
-	.getElementById("voteForm")
-	?.addEventListener("submit", function (event) {
-		event.preventDefault();
-
-		const voteData = {
-			voterId: document.getElementById("voterId").value,
-			candidateId: document.getElementById("candidateSelect").value,
-		};
-
-		if (!voteData.voterId || !voteData.candidateId) {
-			showAlert(
-				"Warning",
-				"Please enter your Voter ID and select a candidate.",
-				"warning"
-			);
-			return;
-		}
-
-		adminFetch("/api/votes/cast", {
-			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(voteData),
-		})
-			.then((response) => {
-				if (!response.ok) {
-					return response.json().then((err) => {
-						throw new Error(err.messageString || "Something went wrong!"); // Extract message properly
-					});
-				} else {
-					return response.json();
-				}
-			})
-			.then((obj) => {
-				showAlert("Success", obj.message, "success");
-				document.getElementById("voteForm").reset();
-				loadVotes();
-			})
-			.catch((error) => {
-				showAlert("Error", error.message, "error");
-			});
-	});
-
-

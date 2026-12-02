@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.DeleteMapping;
+
 
 import java.util.ArrayList;
 import java.util.List;
@@ -125,14 +125,6 @@ public List<CandidateVoteResponse> getCandidates() {
 
     return response;
 }
-@DeleteMapping("/reset")
-public String resetElection() {
 
-    voteRepository.deleteAll();
-    voterRepository.deleteAll();
-    candidateRepository.deleteAll();
-
-    return "Election data reset successfully!";
-}
 
 }

@@ -2,6 +2,7 @@ package com.votezy.votezy_backend.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "VOTERS")
@@ -19,4 +20,9 @@ public class Voter {
 
     @Column(unique = true)
     private String email;
+
+    @JsonIgnore
+    @ToString.Exclude
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
 }
