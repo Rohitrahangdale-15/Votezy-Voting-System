@@ -191,7 +191,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         perform(async () => {
 
-            await adminFetch("/api/elections/close", {
+            await adminFetch(`/api/elections/close?expectedElectionId=${election.id}`, {
                 method: "POST"
             });
 
@@ -209,7 +209,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         perform(async () => {
 
-            await adminFetch("/api/elections/create", {
+            await adminFetch(`/api/elections/create?expectedElectionId=${election.id}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -230,7 +230,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         perform(async () => {
 
-            await adminFetch("/api/elections/open", {
+            await adminFetch(`/api/elections/open?expectedElectionId=${election.id}`, {
                 method: "POST"
             });
 
@@ -248,7 +248,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         perform(async () => {
 
-            await adminFetch("/api/candidates/add", {
+            await adminFetch(`/api/candidates/add?expectedElectionId=${election.id}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"

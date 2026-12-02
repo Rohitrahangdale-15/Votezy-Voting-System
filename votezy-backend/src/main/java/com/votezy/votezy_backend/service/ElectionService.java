@@ -63,10 +63,24 @@ public class ElectionService {
         return findElection(id);
     }
 
-    @Transactional
-    public Election create(String name) {
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Election lockCurrent(Long expectedElectionId) {
+        Election election = lockCurrent();
 
-        Election previous = lockCurrent();
+        if (!election.id().equals(expectedElectionId)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Election changed. Refresh the page."
+            );
+        }
+
+        return election;
+    }
+
+    @Transactional
+    public Election create(String name, Long expectedElectionId) {
+
+        Election previous = lockCurrent(expectedElectionId);
 
         if (!"CLOSED".equals(previous.status())) {
             throw new ResponseStatusException(
@@ -99,9 +113,9 @@ public class ElectionService {
     }
 
     @Transactional
-    public Election open() {
+    public Election open(Long expectedElectionId) {
 
-        Election election = lockCurrent();
+        Election election = lockCurrent(expectedElectionId);
 
         if (!"DRAFT".equals(election.status())) {
             throw new ResponseStatusException(
@@ -132,9 +146,9 @@ public class ElectionService {
     }
 
     @Transactional
-    public Election close() {
+    public Election close(Long expectedElectionId) {
 
-        Election election = lockCurrent();
+        Election election = lockCurrent(expectedElectionId);
 
         if (!"OPEN".equals(election.status())) {
             throw new ResponseStatusException(

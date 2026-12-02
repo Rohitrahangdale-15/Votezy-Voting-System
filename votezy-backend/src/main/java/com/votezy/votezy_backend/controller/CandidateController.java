@@ -78,11 +78,18 @@ public class CandidateController {
 
     @PostMapping("/add")
     @Transactional
-    public Candidate addCandidate(@RequestBody Candidate input) {
+    public Candidate addCandidate(@RequestBody Candidate input, @RequestParam Long expectedElectionId) {
 
         Long electionId = requireDraftElection();
 
         validateCandidate(input);
+
+        if (!electionId.equals(expectedElectionId)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Election changed. Refresh the page."
+            );
+        }
 
         Candidate candidate = new Candidate();
 

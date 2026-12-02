@@ -25,19 +25,19 @@ public class ElectionController {
 
     @PostMapping("/create")
     public ElectionService.Election create(
-            @RequestBody CreateRequest request) {
+            @RequestBody CreateRequest request, @RequestParam Long expectedElectionId) {
 
-        return electionService.create(request.name());
+        return electionService.create(request.name(), expectedElectionId);
     }
 
     @PostMapping("/open")
-    public ElectionService.Election open() {
-        return electionService.open();
+    public ElectionService.Election open(@RequestParam Long expectedElectionId) {
+        return electionService.open(expectedElectionId);
     }
 
     @PostMapping("/close")
-    public ElectionService.Election close() {
-        return electionService.close();
+    public ElectionService.Election close(@RequestParam Long expectedElectionId) {
+        return electionService.close(expectedElectionId);
     }
 
     @GetMapping("/history")
