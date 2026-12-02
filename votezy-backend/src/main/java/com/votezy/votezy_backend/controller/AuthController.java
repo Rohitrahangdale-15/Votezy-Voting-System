@@ -75,6 +75,7 @@ public class AuthController {
         Voter voter = new Voter();
 
         voter.setName(name);
+        voter.setRole("VOTER");
         voter.setEmail(email);
         voter.setPasswordHash(
                 passwordEncoder.encode(password));

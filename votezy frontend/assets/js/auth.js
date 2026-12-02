@@ -69,7 +69,7 @@ async function requireRole(role) {
     if (!user) {
         window.location.replace(
             role === "ADMIN"
-                ? "admin-login.html"
+                ? "login.html"
                 : "login.html"
         );
 

@@ -188,3 +188,49 @@ http://127.0.0.1:5501
 <p align="center">
   Made with ❤️ using Spring Boot, Oracle XE & JavaScript
 </p>
+
+
+<!-- VOTEZY-DEVELOPERS-START -->
+
+## Developers
+
+Votezy - Online Voting System is a collaborative
+full-stack development project.
+
+| Developer | GitHub |
+|---|---|
+| Rohit Rahangdale | [Rohitrahangdale-15](https://github.com/Rohitrahangdale-15) |
+| Paridhi Turkar | [paridhi-turkar3](https://github.com/paridhi-turkar3) |
+
+## Enhanced Features
+
+- Unified login system
+- Role-based access control
+- Voter registration and authentication
+- Dynamic candidate and party management
+- Multiple election support
+- Election opening and closing
+- Archived election results
+- One vote per account per election
+- Dynamic dashboard and vote visualization
+- Responsive user interface
+- BCrypt password hashing
+- PostgreSQL database integration
+
+## Technology Stack
+
+- Frontend: HTML, CSS, JavaScript, Bootstrap
+- Backend: Java, Spring Boot, Spring Security
+- Database: PostgreSQL (Neon)
+- ORM: Spring Data JPA, Hibernate
+- Deployment: Docker, Render, Vercel
+- Version Control: Git and GitHub
+
+## Live Demo
+
+https://votezy-voting-system.vercel.app
+
+This project is intended for educational and
+demonstration purposes.
+
+<!-- VOTEZY-DEVELOPERS-END -->

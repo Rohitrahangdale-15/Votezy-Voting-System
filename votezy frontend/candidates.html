@@ -55,7 +55,74 @@
 			</div>
 		</nav>
 
-		<!-- Candidate Registration Form -->
+		<div class="container mt-4" id="electionManagement">
+
+    <h2 class="text-center text-danger mb-4">
+        Election Management
+    </h2>
+
+    <div id="electionMessage" class="alert d-none"></div>
+
+    <div class="card shadow p-4 mb-4">
+
+        <h4 id="currentElectionName">Loading election...</h4>
+
+        <p>
+            Status:
+            <strong id="electionStatus">Loading</strong>
+        </p>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <button id="openElectionBtn"
+                    class="btn btn-success" disabled>
+                Open Voting
+            </button>
+
+            <button id="closeElectionBtn"
+                    class="btn btn-danger" disabled>
+                Close Election
+            </button>
+
+        </div>
+    </div>
+
+    <div class="card shadow p-4 mb-4">
+
+        <h4>Create New Election</h4>
+
+        <input id="newElectionName"
+               class="form-control mb-3"
+               maxlength="150"
+               placeholder="Enter election name">
+
+        <button id="createElectionBtn"
+                class="btn btn-success" disabled>
+            Create Election
+        </button>
+
+    </div>
+
+    <div class="card shadow p-4 mb-4">
+
+        <h4>Election History</h4>
+
+        <select id="electionHistory"
+                class="form-select mb-3">
+            <option value="">Select previous election</option>
+        </select>
+
+        <button id="viewHistoryBtn"
+                class="btn btn-outline-primary">
+            View Results
+        </button>
+
+        <div id="historyResult" class="mt-3"></div>
+
+    </div>
+
+</div>
+<!-- Candidate Registration Form -->
 		<div class="container mt-5">
 			<h2 class="text-center text-danger">Register a Candidate</h2>
 			<div class="row justify-content-center">

@@ -24,9 +24,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         const user = await getCurrentUser();
 
         if (!user) {
-            addLink("Voter Login", "login.html");
+            addLink("Login", "login.html");
             addLink("Register", "register.html");
-            addLink("Admin Login", "admin-login.html");
             return;
         }
 

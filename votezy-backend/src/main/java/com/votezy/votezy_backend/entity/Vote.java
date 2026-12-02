@@ -15,7 +15,10 @@ public class Vote {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(name = "election_id", nullable = false)
+    private Long electionId;
+
+    @Column(nullable = false)
     private Long voterId;
 
     @Column(nullable = false)

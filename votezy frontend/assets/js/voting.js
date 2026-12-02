@@ -10,6 +10,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         identity.textContent = "Signed in as: " + user.username;
 
+        const electionResponse = await apiFetch("/api/elections/current");
+        const election = await electionResponse.json();
+
+        if (election.status !== "OPEN") {
+            identity.textContent = "Voting is currently closed.";
+            button.disabled = true;
+            return;
+        }
+
         const response = await apiFetch("/api/candidates");
         const candidates = await response.json();
 

@@ -25,4 +25,7 @@ public class Voter {
     @ToString.Exclude
     @Column(name = "password_hash", length = 255)
     private String passwordHash;
+
+    @Column(name = "role", length = 20)
+    private String role = "VOTER";
 }

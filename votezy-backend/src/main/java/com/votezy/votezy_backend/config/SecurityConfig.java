@@ -57,6 +57,7 @@ public class SecurityConfig {
                     "/*.js",
                     "/favicon.ico",
                     "/api/csrf",
+                    "/api/elections/current",
                     "/api/dashboard/winner",
                     "/api/dashboard/candidates",
                     "/api/dashboard/vote-distribution",

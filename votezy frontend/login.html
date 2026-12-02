@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Voter Login | Votezy</title>
+    <title>Votezy Login | Votezy</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/styles.css">
 </head>
@@ -18,8 +18,8 @@
 
 <main class="auth-wrapper">
     <section class="auth-card">
-        <h2>Voter Login</h2>
-        <p class="text-muted text-center mb-4">Sign in to cast your vote</p>
+        <h2>Votezy Login</h2>
+        <p class="text-muted text-center mb-4">Sign in to your Votezy account</p>
 
         <form id="loginForm">
             <div class="mb-3">
@@ -79,12 +79,15 @@ document.getElementById("loginForm").addEventListener("submit", async function (
             passwordInput.value
         );
 
-        if (!user || user.role !== "VOTER") {
-            await apiFetch("/api/auth/logout", {method: "POST"});
-            throw new Error("Please use the correct login portal.");
-        }
+        if (!user) {
+    throw new Error("Unable to verify login.");
+}
 
-        window.location.replace("voting.html");
+window.location.replace(
+    user.role === "ADMIN"
+        ? "dashboard.html"
+        : "voting.html"
+);
     } catch (error) {
         message.textContent = error.message;
     } finally {

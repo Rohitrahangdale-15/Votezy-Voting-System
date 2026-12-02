@@ -15,6 +15,9 @@ public class Candidate {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "election_id", nullable = false)
+    private Long electionId;
+
     private String name;
 
     private String party;
