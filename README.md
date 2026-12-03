@@ -278,14 +278,11 @@ proxy to the Spring Boot backend.
 | Database | Neon PostgreSQL |
 | Source Code | GitHub |
 
-## Developers
+## Project Maintainer
 
-Votezy is a collaborative full-stack development project.
+**Rohit Rahangdale**
 
-| Developer | GitHub Profile |
-|---|---|
-| Rohit Rahangdale | [@Rohitrahangdale-15](https://github.com/Rohitrahangdale-15) |
-| Paridhi Turkar | [@paridhi-turkar3](https://github.com/paridhi-turkar3) |
+GitHub: [Rohitrahangdale-15](https://github.com/Rohitrahangdale-15)
 
 ## Project Purpose
 
@@ -299,4 +296,4 @@ not provide verified voter eligibility or anonymous ballots.
 
 ---
 
-Developed collaboratively by Rohit Rahangdale and Paridhi Turkar.
+Maintained by Rohit Rahangdale.

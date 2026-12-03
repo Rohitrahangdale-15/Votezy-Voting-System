@@ -1,11 +1,13 @@
 document.addEventListener("DOMContentLoaded", async () => {
+
     const menu = document.querySelector("#votezyNavbar .navbar-nav");
 
     if (!menu) return;
 
-    menu.innerHTML = "";
+    menu.replaceChildren();
 
     function addLink(label, href) {
+
         const li = document.createElement("li");
         li.className = "nav-item";
 
@@ -16,38 +18,54 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         li.appendChild(link);
         menu.appendChild(li);
+
+        return li;
     }
 
     addLink("Dashboard", "dashboard.html");
 
+    const candidates = addLink(
+        "Candidates",
+        "dashboard.html#candidateList"
+    );
+
+    const loginLink = addLink("Login", "login.html");
+    const registerLink = addLink("Register", "register.html");
+
     try {
+
         const user = await getCurrentUser();
 
-        if (!user) {
-            addLink("Login", "login.html");
-            addLink("Register", "register.html");
-            return;
-        }
+        if (!user) return;
+
+        loginLink.remove();
+        registerLink.remove();
 
         if (user.role === "ADMIN") {
-            addLink("Voters", "voters.html");
-            addLink("Candidates", "candidates.html");
-            addLink("Results", "results.html");
-        }
 
-        if (user.role === "VOTER") {
+            candidates.remove();
+
+            addLink("Voters", "voters.html");
+            addLink("Manage Candidates", "candidates.html");
+            addLink("Results", "results.html");
+
+        } else if (user.role === "VOTER") {
+
             addLink("Cast Vote", "voting.html");
+
         }
 
         const li = document.createElement("li");
         li.className = "nav-item";
 
         const button = document.createElement("button");
+
         button.className = "btn btn-outline-light ms-lg-2";
         button.textContent = "Logout";
         button.type = "button";
 
         button.addEventListener("click", async () => {
+
             button.disabled = true;
 
             try {
@@ -62,7 +80,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         menu.appendChild(li);
 
     } catch (error) {
-        console.error("Navigation error:", error.message);
-        addLink("Home", "index.html");
+
+        console.error("Session check failed:", error.message);
+
+        // Keep public navigation available
+        // even when the backend is unavailable.
     }
 });
