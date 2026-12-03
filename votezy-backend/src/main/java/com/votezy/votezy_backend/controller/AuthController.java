@@ -8,6 +8,10 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.dao.DataIntegrityViolationException;
 
+import com.votezy.votezy_backend.service.ElectionService;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.http.HttpStatus;
 import java.util.Map;
 import java.util.Locale;
 import java.nio.charset.StandardCharsets;
@@ -19,13 +23,15 @@ public class AuthController {
 
     private final VoterRepository voterRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ElectionService electionService;
 
     public AuthController(
             VoterRepository voterRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder, ElectionService electionService) {
 
         this.voterRepository = voterRepository;
         this.passwordEncoder = passwordEncoder;
+        this.electionService = electionService;
     }
 
     public record RegisterRequest(
@@ -34,6 +40,7 @@ public class AuthController {
             String password) {}
 
     @PostMapping("/register")
+    @Transactional
     public ResponseEntity<?> register(
             @RequestBody RegisterRequest request) {
 
@@ -82,10 +89,10 @@ public class AuthController {
 
         try {
             voterRepository.saveAndFlush(voter);
+            electionService.provision(voter.getId());
         } catch (DataIntegrityViolationException ex) {
 
-            return ResponseEntity.status(409).body(
-                Map.of("message", "Registration could not be completed"));
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Registration could not be completed");
         }
 
         return ResponseEntity.status(201).body(

@@ -58,6 +58,7 @@ public class SecurityConfig {
                     "/favicon.ico",
                     "/api/csrf",
                     "/api/elections/current",
+                    "/api/dashboard/summary",
                     "/api/dashboard/winner",
                     "/api/dashboard/candidates",
                     "/api/dashboard/vote-distribution",
@@ -73,14 +74,19 @@ public class SecurityConfig {
                 ).permitAll()
 
                 .requestMatchers(HttpMethod.GET,
-                    "/api/auth/me"
+                    "/api/auth/me", "/api/elections/open-list", "/api/elections/history",
+                    "/api/election-results/history/*", "/api/votes/ballot/*", "/api/candidates/*"
                 ).authenticated()
 
                 .requestMatchers(HttpMethod.POST,
-                    "/api/votes/cast"
-                ).hasRole("VOTER")
+                    "/api/votes/cast", "/api/elections/create", "/api/elections/open",
+                    "/api/elections/close", "/api/candidates/add", "/api/election-results/declare"
+                ).authenticated()
+                .requestMatchers(HttpMethod.PUT, "/api/candidates/update/*").authenticated()
+                .requestMatchers(HttpMethod.DELETE, "/api/candidates/delete/*").authenticated()
 
-                .anyRequest().hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/voters", "/api/votes").hasRole("ADMIN")
+                .anyRequest().denyAll()
             )
 
             .formLogin(form -> form

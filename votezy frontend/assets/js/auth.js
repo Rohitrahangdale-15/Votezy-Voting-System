@@ -63,6 +63,20 @@ async function getCurrentUser() {
     }
 }
 
+async function requireAccount() {
+    const user = await getCurrentUser();
+    if (!user) {
+        window.location.replace("login.html");
+        throw new Error("Login required.");
+    }
+    return user;
+}
+
+async function accountFetch(url, options = {}) {
+    await requireAccount();
+    return apiFetch(url, options);
+}
+
 async function requireRole(role) {
     const user = await getCurrentUser();
 

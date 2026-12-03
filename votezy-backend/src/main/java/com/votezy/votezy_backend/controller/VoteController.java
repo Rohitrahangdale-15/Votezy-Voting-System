@@ -39,7 +39,20 @@ public class VoteController {
         this.electionService = electionService;
     }
 
-    public record VoteRequest(Long candidateId) {}
+    public record VoteRequest(Long electionId, Long candidateId) {}
+
+    public record Ballot(ElectionService.Election election,
+        List<com.votezy.votezy_backend.entity.Candidate> candidates, boolean hasVoted) {}
+
+    @GetMapping("/ballot/{id}")
+    @Transactional
+    public Ballot ballot(@PathVariable Long id) {
+        var election = electionService.lockBallot(id);
+        Long voterId = electionService.authenticatedOwnerId();
+        return new Ballot(election,
+            candidateRepository.findAllByElectionIdOrderByIdAsc(id),
+            voteRepository.existsByElectionIdAndVoterId(id, voterId));
+    }
 
     @GetMapping
     public List<Vote> getAllVotes() {
@@ -55,7 +68,7 @@ public class VoteController {
             @RequestBody VoteRequest request,
             Authentication authentication) {
 
-        var election = electionService.lockCurrent();
+        var election = electionService.lockBallot(request.electionId());
 
         if (!"OPEN".equals(election.status())) {
             throw new ResponseStatusException(
@@ -70,13 +83,6 @@ public class VoteController {
                 HttpStatus.FORBIDDEN,
                 "Voter account required."
             ));
-
-        if (!"VOTER".equals(voter.getRole())) {
-            throw new ResponseStatusException(
-                HttpStatus.FORBIDDEN,
-                "Only voter accounts can vote."
-            );
-        }
 
         Long electionId = election.id();
         Long voterId = voter.getId();

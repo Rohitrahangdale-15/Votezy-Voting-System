@@ -83,11 +83,7 @@ document.getElementById("loginForm").addEventListener("submit", async function (
     throw new Error("Unable to verify login.");
 }
 
-window.location.replace(
-    user.role === "ADMIN"
-        ? "dashboard.html"
-        : "voting.html"
-);
+window.location.replace("dashboard.html");
     } catch (error) {
         message.textContent = error.message;
     } finally {

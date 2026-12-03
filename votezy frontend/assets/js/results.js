@@ -2,13 +2,8 @@
 	.getElementById("searchResultForm")
 	.addEventListener("submit", function (event) {
 		event.preventDefault();
-
-		const electionName = document.getElementById("electionName").value;
-		const requestData = { electionName: electionName };
-		adminFetch(`/api/election-results/declare`, {
+		accountFetch(`/api/election-results/declare`, {
 			method: "POST",
-			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(requestData),
 		})
 			.then((res) => res.json())
 			.then((data) => {
@@ -28,7 +23,7 @@
 			.catch((error) => {
 				console.log(error);
 
-				showAlert("Error", "Election result not found.", "error");
+				showAlert("Error", error.message, "error");
 			});
 	});
 

@@ -40,6 +40,11 @@ public class ElectionController {
         return electionService.close(expectedElectionId);
     }
 
+    @GetMapping("/open-list")
+    public List<ElectionService.Election> openList() {
+        return electionService.openElections();
+    }
+
     @GetMapping("/history")
     public List<ElectionService.Election> history() {
         return electionService.history();

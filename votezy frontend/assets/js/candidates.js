@@ -27,8 +27,10 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         byId("openElectionBtn").disabled = busy || !draft;
         byId("closeElectionBtn").disabled = busy || !open;
-        byId("createElectionBtn").disabled = busy || !closed;
-        byId("newElectionName").disabled = busy || !closed;
+        byId("createElectionBtn").disabled = busy || !(closed || draft);
+        byId("newElectionName").disabled = busy || !(closed || draft);
+
+        byId("createElectionBtn").textContent = draft ? "Rename Draft" : "Create Election";
 
         form.querySelectorAll("input, button")
             .forEach(element => {
@@ -81,8 +83,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 perform(async () => {
 
-                    await adminFetch(
-                        `/api/candidates/update/${candidate.id}`,
+                    await accountFetch(
+                        `/api/candidates/update/${candidate.id}?expectedElectionId=${candidate.electionId}`,
                         {
                             method: "PUT",
                             headers: {
@@ -110,8 +112,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
                 perform(async () => {
 
-                    await adminFetch(
-                        `/api/candidates/delete/${candidate.id}`,
+                    await accountFetch(
+                        `/api/candidates/delete/${candidate.id}?expectedElectionId=${candidate.electionId}`,
                         { method: "DELETE" }
                     );
 
@@ -128,20 +130,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     async function refresh() {
 
         election = await (
-            await adminFetch("/api/elections/current")
+            await accountFetch("/api/elections/current")
         ).json();
 
         byId("currentElectionName").textContent = election.name;
         byId("electionStatus").textContent = election.status;
 
         const candidates = await (
-            await adminFetch("/api/candidates")
+            await accountFetch("/api/candidates")
         ).json();
 
         renderCandidates(candidates);
 
         const history = await (
-            await adminFetch("/api/elections/history")
+            await accountFetch("/api/elections/history")
         ).json();
 
         const select = byId("electionHistory");
@@ -191,7 +193,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         perform(async () => {
 
-            await adminFetch(`/api/elections/close?expectedElectionId=${election.id}`, {
+            await accountFetch(`/api/elections/close?expectedElectionId=${election.id}`, {
                 method: "POST"
             });
 
@@ -209,7 +211,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         perform(async () => {
 
-            await adminFetch(`/api/elections/create?expectedElectionId=${election.id}`, {
+            await accountFetch(`/api/elections/create?expectedElectionId=${election.id}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -219,7 +221,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             byId("newElectionName").value = "";
 
-        }, "New draft election created.");
+        }, "Draft election saved.");
     });
 
     byId("openElectionBtn").addEventListener("click", () => {
@@ -230,7 +232,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         perform(async () => {
 
-            await adminFetch(`/api/elections/open?expectedElectionId=${election.id}`, {
+            await accountFetch(`/api/elections/open?expectedElectionId=${election.id}`, {
                 method: "POST"
             });
 
@@ -248,7 +250,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         perform(async () => {
 
-            await adminFetch(`/api/candidates/add?expectedElectionId=${election.id}`, {
+            await accountFetch(`/api/candidates/add?expectedElectionId=${election.id}`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -273,7 +275,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         try {
 
             const result = await (
-                await adminFetch(
+                await accountFetch(
                     `/api/election-results/history/${id}`
                 )
             ).json();
@@ -328,7 +330,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     try {
 
-        await requireRole("ADMIN");
+        await requireAccount();
 
         await refresh();
 

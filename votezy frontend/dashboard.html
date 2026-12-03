@@ -36,38 +36,11 @@
 
 <div class="collapse navbar-collapse" id="votezyNavbar">
             <ul class="navbar-nav ms-auto">
-
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="dashboard.html">
-                        Dashboard
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="voters.html">
-                        Voters
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="candidates.html">
-                        Candidates
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="voting.html">
-                        Voting
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="results.html">
-                        Results
-                    </a>
-                </li>
-
-            </ul>
+                        <li class="nav-item"><a class="nav-link text-white" href="dashboard.html">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link text-white" href="dashboard.html#candidateList">Candidates</a></li>
+                        <li class="nav-item"><a class="nav-link text-white" href="login.html">Login</a></li>
+                        <li class="nav-item"><a class="nav-link text-white" href="register.html">Register</a></li>
+                    </ul>
         </div>
 
     </div>
@@ -81,11 +54,12 @@
         Dashboard
     </h1>
 
+    <p id="workspaceLabel" class="text-center text-muted" role="status">Loading election...</p>
     <div class="row">
 
         <div class="col-md-4">
             <div class="card shadow text-center p-4">
-                <h4>Total Voters</h4>
+                <h4>Registered Accounts (Platform)</h4>
                 <h1 id="voterCount">0</h1>
             </div>
         </div>

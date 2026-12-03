@@ -27,9 +27,9 @@ public class CandidateController {
         this.electionService = electionService;
     }
 
-    private Long requireDraftElection() {
+    private Long requireDraftElection(Long expectedElectionId) {
 
-        var election = electionService.lockCurrent();
+        var election = electionService.lockCurrent(expectedElectionId);
 
         if (!"DRAFT".equals(election.status())) {
             throw new ResponseStatusException(
@@ -80,16 +80,9 @@ public class CandidateController {
     @Transactional
     public Candidate addCandidate(@RequestBody Candidate input, @RequestParam Long expectedElectionId) {
 
-        Long electionId = requireDraftElection();
+        Long electionId = requireDraftElection(expectedElectionId);
 
         validateCandidate(input);
-
-        if (!electionId.equals(expectedElectionId)) {
-            throw new ResponseStatusException(
-                HttpStatus.CONFLICT,
-                "Election changed. Refresh the page."
-            );
-        }
 
         Candidate candidate = new Candidate();
 
@@ -110,9 +103,9 @@ public class CandidateController {
     @Transactional
     public Candidate updateCandidate(
             @PathVariable Long id,
-            @RequestBody Candidate input) {
+            @RequestBody Candidate input, @RequestParam Long expectedElectionId) {
 
-        Long electionId = requireDraftElection();
+        Long electionId = requireDraftElection(expectedElectionId);
 
         validateCandidate(input);
 
@@ -126,9 +119,9 @@ public class CandidateController {
 
     @DeleteMapping("/delete/{id}")
     @Transactional
-    public void deleteCandidate(@PathVariable Long id) {
+    public void deleteCandidate(@PathVariable Long id, @RequestParam Long expectedElectionId) {
 
-        Long electionId = requireDraftElection();
+        Long electionId = requireDraftElection(expectedElectionId);
 
         Candidate candidate = findCandidate(id, electionId);
 

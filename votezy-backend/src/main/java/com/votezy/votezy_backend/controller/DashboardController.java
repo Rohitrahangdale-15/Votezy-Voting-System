@@ -14,6 +14,8 @@ import org.springframework.transaction.annotation.Isolation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import com.votezy.votezy_backend.repository.VoterRepository;
 
 @RestController
 @RequestMapping("/api/dashboard")
@@ -24,15 +26,26 @@ public class DashboardController {
     private final CandidateRepository candidateRepository;
     private final VoteRepository voteRepository;
     private final ElectionService electionService;
+    private final VoterRepository voterRepository;
 
     public DashboardController(
             CandidateRepository candidateRepository,
             VoteRepository voteRepository,
-            ElectionService electionService) {
+            ElectionService electionService, VoterRepository voterRepository) {
 
         this.candidateRepository = candidateRepository;
         this.voteRepository = voteRepository;
         this.electionService = electionService;
+        this.voterRepository = voterRepository;
+    }
+
+    @GetMapping("/summary")
+    public Map<String, Object> summary() {
+        var election = electionService.current();
+        return Map.of("election", election, "registeredAccounts", voterRepository.count(),
+            "candidateCount", candidateRepository.countByElectionId(election.id()),
+            "voteCount", voteRepository.countByElectionId(election.id()),
+            "winner", getWinner(), "distribution", getVoteDistribution(), "candidates", getCandidates());
     }
 
     @GetMapping("/vote-distribution")

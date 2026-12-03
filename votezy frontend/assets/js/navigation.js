@@ -41,19 +41,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         loginLink.remove();
         registerLink.remove();
 
-        if (user.role === "ADMIN") {
-
-            candidates.remove();
-
-            addLink("Voters", "voters.html");
-            addLink("Manage Candidates", "candidates.html");
-            addLink("Results", "results.html");
-
-        } else if (user.role === "VOTER") {
-
-            addLink("Cast Vote", "voting.html");
-
-        }
+        if (user.role === "ADMIN") addLink("Voters", "voters.html");
+        addLink("Manage Candidates", "candidates.html");
+        addLink("Cast Vote", "voting.html");
+        addLink("Results", "results.html");
 
         const li = document.createElement("li");
         li.className = "nav-item";

@@ -31,47 +31,24 @@
 
 <div class="collapse navbar-collapse" id="votezyNavbar">
 					<ul class="navbar-nav ms-auto">
-
-						<li class="nav-item">
-                            <a class="nav-link text-white" href="dashboard.html">Dashboard</a>
-                        </li>
-
-						<li class="nav-item">
-							<a class="nav-link text-white" href="voters.html">Voters</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link text-white" href="candidates.html"
-								>Candidates</a
-							>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link text-white" href="voting.html">Voting</a>
-						</li>
-						<li class="nav-item">
-							<a class="nav-link text-white" href="results.html">Results</a>
-						</li>
-					</ul>
+                        <li class="nav-item"><a class="nav-link text-white" href="dashboard.html">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link text-white" href="dashboard.html#candidateList">Candidates</a></li>
+                        <li class="nav-item"><a class="nav-link text-white" href="login.html">Login</a></li>
+                        <li class="nav-item"><a class="nav-link text-white" href="register.html">Register</a></li>
+                    </ul>
 				</div>
 			</div>
 		</nav>
 
 		<!-- Search Election Result -->
 		<div class="container mt-5">
-			<h2 class="text-center text-danger">Search Election Results</h2>
+			<h2 class="text-center text-danger">Current Election Results</h2>
 			<div class="row justify-content-center">
 				<div class="col-md-6">
 					<div class="card shadow-lg p-4">
 						<form id="searchResultForm">
-							<div class="mb-3">
-								<label class="form-label">Enter Election Name</label>
-								<input
-									type="text"
-									id="electionName"
-									class="form-control"
-									required
-								/>
-							</div>
-							<button type="submit" class="btn btn-danger w-100">Search</button>
+							<p class="text-muted">Close your current election to view its result. Older results are in Manage Candidates → Election History.</p>
+							<button type="submit" class="btn btn-danger w-100">View Current Result</button>
 						</form>
 					</div>
 				</div>

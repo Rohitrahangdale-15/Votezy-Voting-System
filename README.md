@@ -21,9 +21,7 @@ the same account while preserving previous election results.
 
 [Visit Votezy](https://votezy-voting-system.vercel.app)
 
-Deployment note: The live website may still display the
-previous release until the election-management upgrade
-and database migration are deployed.
+Deployment note: This README describes the self-service workspace upgrade. The live URL reflects it after the matching database migration and deployment.
 
 ## Key Features
 
@@ -33,11 +31,15 @@ and database migration are deployed.
 - Independent voter registration.
 - Automatic role recognition.
 - No separate administrator login page.
-- Account-based election management privileges.
+- Every registered account can manage its own election workspace.
 - Session-based authentication.
 - BCrypt password hashing.
 
 ### Election Management
+
+- A personal draft election is initialized at registration.
+- Owners can rename a draft or create a new draft after closing their election.
+- Ownership is enforced by the backend; accounts cannot manage each other’s elections.
 
 - Create multiple elections.
 - Configure election names.
@@ -50,7 +52,7 @@ and database migration are deployed.
 
 ### Voting System
 
-- Authenticated voter participation.
+- Authenticated accounts can select any open demo election, including their own.
 - One vote per voter account per election.
 - Database-level duplicate vote protection.
 - Election-specific candidate selection.
@@ -73,7 +75,7 @@ and database migration are deployed.
 - Desktop and mobile-friendly design.
 - Responsive navigation menu.
 - Interactive forms and notifications.
-- Role-specific navigation.
+- All signed-in accounts see Manage Candidates, Cast Vote and Results. The platform-wide voter directory remains admin-only.
 - Dynamic dashboard updates.
 
 ## Latest Upgrade
@@ -81,13 +83,13 @@ and database migration are deployed.
 | Feature | Previous Version | Upgraded Version |
 |---|---|---|
 | Authentication | Separate admin and voter login | Unified login |
-| Admin credentials | Separate admin password | Authorized account credentials |
-| Elections | Single election | Multiple elections |
+| Management access | One management account | Every account manages its own workspace |
+| Elections | Shared current election | Independent account-owned elections |
 | Candidate management | Restricted after voting | Configurable in draft elections |
 | Party management | Fixed during voting | Editable before voting opens |
 | Voting limit | One vote per account overall | One vote per account per election |
 | Previous results | Current election only | Archived election history |
-| Dashboard | Combined records | Current election records |
+| Dashboard | Shared current election | Own current election; public demo for guests |
 
 ## Election Lifecycle
 
@@ -177,7 +179,8 @@ Votezy_Voting/
 | candidates | Election-specific candidates and parties |
 | votes | Recorded election-specific votes |
 | elections | Election names, statuses and timestamps |
-| election_state | Identifies the current election |
+| election_state | Legacy pointer to the public demo owner |
+| election_workspaces | Current election per account, with owner/election integrity constraint |
 
 Each vote belongs to a specific election. A composite
 unique constraint on election ID and voter ID prevents
@@ -201,13 +204,18 @@ multiple votes by the same account in an election.
 | POST | /api/candidates/add | Add candidate |
 | PUT | /api/candidates/update/{id} | Update candidate |
 | DELETE | /api/candidates/delete/{id} | Remove candidate |
-| POST | /api/votes/cast | Cast vote |
+| GET | /api/elections/open-list | List open demo elections |
+| GET | /api/votes/ballot/{id} | Read selected open ballot and own voting status |
+| POST | /api/votes/cast | Cast vote for explicit election and candidate IDs |
+| GET | /api/dashboard/summary | Consistent current-workspace dashboard snapshot |
 | GET | /api/dashboard/winner | Current leader |
 | GET | /api/dashboard/vote-distribution | Vote analytics |
 | GET | /api/election-results/history/{id} | Archived results |
 
-Management operations require an authorized account.
-State-changing requests require CSRF protection.
+Management operations require an authenticated owner of the current election. The owner is derived from the session, not a request parameter.
+The guest dashboard shows the original public demo workspace; signed-in users see their own workspace.
+The open-election selector permits voting in other open demo elections but never editing them. Platform administrators retain the existing global account directory; ordinary accounts do not gain access to other users’ email addresses or individual ballot records.
+State-changing requests require CSRF protection. Election lifecycle and candidate writes include `expectedElectionId` to reject stale tabs.
 
 ## Local Installation
 
@@ -238,8 +246,9 @@ Configure the following environment variables:
 | PORT | Backend server port |
 | VOTEZY_COOKIES_SECURE | Enable secure session cookies |
 
-The upgraded database schema and election-state record
-must be initialized before running the new backend.
+The previous election-management database schema must already be installed.
+Run `database/2026-12-03-self-service.sql` on a backed-up development database before starting this version. It preserves old records under the sole existing authenticated ADMIN account and provisions drafts for existing accounts. The migration is deliberately one-time and rejects ambiguous ownership.
+For production, stop old application traffic before migration and deploy the matching backend and frontend together.
 
 Use a separate development database for local testing.
 Never commit database credentials to GitHub.
@@ -257,15 +266,17 @@ Serve the frontend directory using Spring Boot static
 resources or configure a frontend host with an API
 proxy to the Spring Boot backend.
 
+See `database/SELF-SERVICE-TESTS.md` for the two-account verification checklist.
+
 ## Security Features
 
-- Role-based access control.
+- Session-derived workspace ownership and role-based access control.
 - BCrypt password hashing.
 - Session-based authentication.
 - CSRF protection.
 - Server-side input validation.
 - Database-level duplicate vote prevention.
-- Election-specific candidate validation.
+- Election-specific candidate validation and explicit election IDs for writes.
 - Restricted candidate changes during voting.
 - Environment-based database credentials.
 
@@ -292,7 +303,7 @@ election management and cloud deployment.
 
 Votezy is intended for educational demonstrations.
 It is not a certified public election platform and does
-not provide verified voter eligibility or anonymous ballots.
+not provide verified voter eligibility or anonymous ballots. Open demo elections are discoverable by signed-in users; the original demo workspace remains publicly readable. There is no invitation or identity-verification workflow.
 
 ---
 
